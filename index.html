@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -108,6 +109,11 @@ button:active {
   transform: scale(.98);
 }
 
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 .yes {
   color: white;
   background: linear-gradient(135deg, #ed5798, #c9367c);
@@ -121,6 +127,12 @@ button:active {
 
 .hidden {
   display: none;
+}
+
+#status {
+  margin-top: 18px;
+  font-size: 14px;
+  line-height: 1.8;
 }
 
 @media (max-width: 420px) {
@@ -166,6 +178,8 @@ button:active {
     <button class="no" onclick="showResult('no')">
       نه؛ فعلاً قصد این کار رو ندارم. 🌷
     </button>
+
+    <div id="status"></div>
   </section>
 
   <section id="positive" class="hidden">
@@ -196,13 +210,51 @@ button:active {
 </main>
 
 <script>
-function showResult(answer) {
-  document.getElementById('question').classList.add('hidden');
+const WORKER_URL = "https://512171ef-coffee-date.just-for-us.workers.dev/";
 
-  if (answer === 'yes') {
-    document.getElementById('positive').classList.remove('hidden');
-  } else {
-    document.getElementById('negative').classList.remove('hidden');
+async function showResult(answer) {
+  const buttons = document.querySelectorAll('#question button');
+  const status = document.getElementById('status');
+
+  buttons.forEach(button => button.disabled = true);
+
+  status.textContent = "در حال ثبت پاسخ... ❤️";
+  status.style.color = "#ffb5d2";
+
+  const decision = answer === "yes" ? "accepted" : "declined";
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        decision: decision
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "ثبت پاسخ انجام نشد.");
+    }
+
+    document.getElementById('question').classList.add('hidden');
+
+    if (answer === 'yes') {
+      document.getElementById('positive').classList.remove('hidden');
+    } else {
+      document.getElementById('negative').classList.remove('hidden');
+    }
+
+  } catch (error) {
+    status.textContent = "ثبت پاسخ انجام نشد. لطفاً دوباره تلاش کن.";
+    status.style.color = "#ff9eae";
+
+    buttons.forEach(button => button.disabled = false);
+
+    console.error("Coffee Date error:", error);
   }
 }
 </script>
