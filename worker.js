@@ -22,29 +22,23 @@ export default {
     }
 
     if (request.method === "GET") {
-      return new Response(
-        JSON.stringify({
-          ok: true,
-          message: "Coffee Date Worker is running ❤️"
-        }),
-        {
-          status: 200,
-          headers: jsonHeaders
-        }
-      );
+      return new Response(JSON.stringify({
+        ok: true,
+        message: "Coffee Date Worker is running ❤️"
+      }), {
+        status: 200,
+        headers: jsonHeaders
+      });
     }
 
     if (request.method !== "POST") {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          error: "Method not allowed"
-        }),
-        {
-          status: 405,
-          headers: jsonHeaders
-        }
-      );
+      return new Response(JSON.stringify({
+        ok: false,
+        error: "Method not allowed"
+      }), {
+        status: 405,
+        headers: jsonHeaders
+      });
     }
 
     try {
@@ -52,47 +46,69 @@ export default {
       const decision = String(data.decision || "");
 
       if (!["accepted", "declined"].includes(decision)) {
-        return new Response(
-          JSON.stringify({
-            ok: false,
-            error: "Invalid decision"
-          }),
-          {
-            status: 400,
-            headers: jsonHeaders
-          }
-        );
+        return new Response(JSON.stringify({
+          ok: false,
+          error: "Invalid decision"
+        }), {
+          status: 400,
+          headers: jsonHeaders
+        });
       }
 
       const response = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
+        redirect: "follow",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({ decision })
       });
 
-      const result = await response.json();
+      const responseText = await response.text();
 
-      return new Response(
-        JSON.stringify(result),
-        {
-          status: response.ok && result.ok ? 200 : 502,
+      let result;
+
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: "Google Apps Script returned a non-JSON response",
+          upstreamStatus: response.status,
+          responsePreview: responseText.slice(0, 1000)
+        }), {
+          status: 502,
           headers: jsonHeaders
-        }
-      );
+        });
+      }
+
+      if (!response.ok || !result.ok) {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: result.error || "Google Apps Script failed",
+          upstreamStatus: response.status
+        }), {
+          status: 502,
+          headers: jsonHeaders
+        });
+      }
+
+      return new Response(JSON.stringify({
+        ok: true,
+        message: "پاسخ با موفقیت ثبت شد ❤️"
+      }), {
+        status: 200,
+        headers: jsonHeaders
+      });
 
     } catch (error) {
-      return new Response(
-        JSON.stringify({
-          ok: false,
-          error: "خطا در ثبت پاسخ: " + error.message
-        }),
-        {
-          status: 500,
-          headers: jsonHeaders
-        }
-      );
+      return new Response(JSON.stringify({
+        ok: false,
+        error: error.message || "خطای نامشخص در Worker"
+      }), {
+        status: 500,
+        headers: jsonHeaders
+      });
     }
   }
 };
