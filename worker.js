@@ -1,15 +1,15 @@
 
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzESjWUbo5qa7WRLbwNKcwlqjDJOM06sYxLw1SDGQhrko1LpakAQX8ztKChyjWQ2Bzc-Q/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykCmqgPfFF0F2vEmZt5HLQm29AltBgs67tvq4FKtbPq_lEmTBKnPUZf4xyy_kbEC8xtg/exec";
 
 export default {
   async fetch(request) {
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    const jsonHeaders = {
+    const headers = {
       ...corsHeaders,
       "Content-Type": "application/json; charset=UTF-8"
     };
@@ -24,10 +24,10 @@ export default {
     if (request.method === "GET") {
       return new Response(JSON.stringify({
         ok: true,
-        message: "Coffee Date Worker is running ❤️"
+        message: "Coffee Invitation API is running ❤️"
       }), {
         status: 200,
-        headers: jsonHeaders
+        headers
       });
     }
 
@@ -37,7 +37,7 @@ export default {
         error: "Method not allowed"
       }), {
         status: 405,
-        headers: jsonHeaders
+        headers
       });
     }
 
@@ -51,7 +51,7 @@ export default {
           error: "Invalid decision"
         }), {
           status: 400,
-          headers: jsonHeaders
+          headers
         });
       }
 
@@ -73,41 +73,39 @@ export default {
       } catch {
         return new Response(JSON.stringify({
           ok: false,
-          error: "Google Apps Script returned a non-JSON response",
-          upstreamStatus: response.status,
-          responsePreview: responseText.slice(0, 1000)
+          error: "Google Script returned an invalid response",
+          details: responseText.slice(0, 500)
         }), {
           status: 502,
-          headers: jsonHeaders
+          headers
         });
       }
 
       if (!response.ok || !result.ok) {
         return new Response(JSON.stringify({
           ok: false,
-          error: result.error || "Google Apps Script failed",
-          upstreamStatus: response.status
+          error: result.error || "Google Sheets registration failed"
         }), {
           status: 502,
-          headers: jsonHeaders
+          headers
         });
       }
 
       return new Response(JSON.stringify({
         ok: true,
-        message: "پاسخ با موفقیت ثبت شد ❤️"
+        message: "پاسخ با موفقیت در شیت ثبت شد ❤️"
       }), {
         status: 200,
-        headers: jsonHeaders
+        headers
       });
 
     } catch (error) {
       return new Response(JSON.stringify({
         ok: false,
-        error: error.message || "خطای نامشخص در Worker"
+        error: error.message || "خطای نامشخص"
       }), {
         status: 500,
-        headers: jsonHeaders
+        headers
       });
     }
   }
