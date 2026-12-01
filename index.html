@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>یک دعوت دوباره ❤️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Vazirmatn', sans-serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(131,75,140,.35), transparent 45%),
+    radial-gradient(ellipse at 80% 80%, rgba(220,75,140,.2), transparent 45%),
+    linear-gradient(145deg, #080e25, #17132e 55%, #29152f);
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "✦       ·        ✧          ·       ✦";
+  position: fixed;
+  inset: 8% 5%;
+  color: rgba(255,255,255,.5);
+  font-size: 25px;
+  letter-spacing: 30px;
+  line-height: 4;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.card {
+  width: 100%;
+  max-width: 490px;
+  padding: 38px 26px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 28px;
+  background: rgba(13,18,42,.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.35),
+    0 0 35px rgba(233,76,145,.12);
+  animation: appear .7s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.emoji {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  color: #ffb5d2;
+  font-size: 25px;
+  line-height: 1.8;
+  margin: 0 0 18px;
+}
+
+p {
+  color: #f5eaf1;
+  font-size: 17px;
+  line-height: 2.2;
+  margin: 0 0 28px;
+}
+
+button {
+  width: 100%;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 16px;
+  padding: 16px 14px;
+  margin-top: 13px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+
+button:active {
+  transform: scale(.98);
+}
+
+.yes {
+  color: white;
+  background: linear-gradient(135deg, #ed5798, #c9367c);
+  box-shadow: 0 7px 22px rgba(233,76,145,.22);
+}
+
+.no {
+  color: #f9e8f0;
+  background: rgba(255,255,255,.09);
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 420px) {
+  .card {
+    padding: 30px 20px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  p {
+    font-size: 15px;
+  }
+
+  button {
+    font-size: 15px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="card">
+
+  <section id="question">
+    <div class="emoji">☕❤️</div>
+
+    <h1>یک دعوت دوباره...</h1>
+
+    <p>
+      بالاخره بعد از همه اتفاقات این هفته،
+      فردا می‌تونم به یه قهوه ساده و یه پیاده‌روی
+      دونفره توی پارک ملت دعوتت کنم؟
+      یا هنوز هم افتخار همراهیت نصیبم نمی‌شه؟ 🥹
+    </p>
+
+    <button class="yes" onclick="showResult('yes')">
+      آره، بریم؛ این قهوه رو دیگه از دست ندیم! ☕❤️
+    </button>
+
+    <button class="no" onclick="showResult('no')">
+      نه؛ فعلاً قصد این کار رو ندارم. 🌷
+    </button>
+  </section>
+
+  <section id="positive" class="hidden">
+    <div class="emoji">🥹❤️</div>
+
+    <h1>وای که چقدر خوشحال شدم!</h1>
+
+    <p>
+      چه خبر خوبی! پس قرارمون پابرجاست؛
+      یه قهوه خوشمزه و یه پیاده‌روی قشنگ
+      توی پارک ملت.
+      منتظر یه فردای دوست‌داشتنی‌ام! ☕🌹
+    </p>
+  </section>
+
+  <section id="negative" class="hidden">
+    <div class="emoji">🌷</div>
+
+    <h1>ممنون که صادقانه گفتی ❤️</h1>
+
+    <p>
+      اشکالی نداره، به تصمیمت احترام می‌ذارم.
+      امیدوارم روزهای خوبی پیش روت باشه
+      و ممنونم که نظرت رو باهام در میون گذاشتی.
+    </p>
+  </section>
+
+</main>
+
+<script>
+function showResult(answer) {
+  document.getElementById('question').classList.add('hidden');
+
+  if (answer === 'yes') {
+    document.getElementById('positive').classList.remove('hidden');
+  } else {
+    document.getElementById('negative').classList.remove('hidden');
+  }
+}
+</script>
+
+</body>
+</html>
